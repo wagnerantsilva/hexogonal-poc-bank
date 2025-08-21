@@ -1,0 +1,42 @@
+# Etapa base para runtime (.NET 8)
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+EXPOSE 7890
+
+# Etapa de build (.NET 8 SDK)
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copia o arquivo da solução
+COPY ["PropostaService.sln", "./"]
+
+# Copia todos os projetos da solução
+COPY ["Proposta.Api/Proposta.Api.csproj", "Proposta.Api/"]
+COPY ["Proposta.Application/Proposta.Application.csproj", "Proposta.Application/"]
+COPY ["Proposta.Domain/Proposta.Domain.csproj", "Proposta.Domain/"]
+COPY ["Proposta.Infrastructure/Proposta.Infrastructure.csproj", "Proposta.Infrastructure/"]
+COPY ["Proposta.Adapters/Proposta.Adapters.csproj", "Proposta.Adapters/"]
+COPY ["Proposta.Tests/Proposta.Tests.csproj", "Proposta.Tests/"]
+
+# Restaura os pacotes
+RUN dotnet restore "PropostaService.sln"
+
+# Copia o restante dos arquivos
+COPY . .
+
+# Compila a solução
+WORKDIR "/src/Proposta.Api"
+RUN dotnet build "Proposta.Api.csproj" -c Release -o /app/build
+
+# (Opcional) Executa os testes unitários
+RUN dotnet test "../Proposta.Tests/Proposta.Tests.csproj" --no-build --verbosity normal
+
+# Publica a aplicação principal
+FROM build AS publish
+RUN dotnet publish "Proposta.Api.csproj" -c Release -o /app/publish
+
+# Etapa final: runtime
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "Proposta.Api.dll"]

@@ -1,0 +1,35 @@
+### Criar uma nova proposta
+POST https://localhost:5001/api/propostas
+Content-Type: application/json
+
+{
+  "id": "00000000-0000-0000-0000-000000000001",
+  "nomeCliente": "João da Silva",
+  "valor": 15000.00,
+  "prazo": 24,
+  "dataCriacao": "2025-08-19T16:45:00"
+}
+
+###
+
+### Listar todas as propostas
+GET https://localhost:5001/api/propostas
+
+###
+
+### Obter proposta por ID
+GET https://localhost:5001/api/propostas/00000000-0000-0000-0000-000000000001
+
+###
+
+### Atualizar proposta existente
+PUT https://localhost:5001/api/propostas/00000000-0000-0000-0000-000000000001
+Content-Type: application/json
+
+{
+  "id": "00000000-0000-0000-0000-000000000001",
+  "nomeCliente": "João da Silva",
+  "valor": 17000.00,
+  "prazo": 36,
+  "dataCriacao": "2025-08-19T16:45:00"
+}
